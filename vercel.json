@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/convert.js": { "maxDuration": 60 },
+    "api/loader.js":  { "maxDuration": 30 }
+  }
+}
