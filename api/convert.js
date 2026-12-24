@@ -1,6 +1,8 @@
 // POST /api/convert  →  { loadstring, note }
 // loadstring(game:HttpGet("https://marawan-loader-obf.vercel.app/api/loader?src=NAME:pr_ID"))()
 
+const { obfuscate } = require('../lib/obfuscate'); // put obfuscate.js in /lib, NOT /api
+
 const MY_DOMAIN = 'https://marawan-loader-obf.vercel.app';
 
 async function uploadPasteRs(code) {
@@ -48,11 +50,22 @@ module.exports = async (req, res) => {
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-  const code = body.code || '';
+  const rawCode = body.code || '';
   const rawName = (body.name || '').trim();
 
-  if (!code.trim()) {
+  if (!rawCode.trim()) {
     return res.status(400).json({ error: 'Please enter Lua code first' });
+  }
+
+  // Obfuscate BEFORE it ever touches a paste service, so the only thing
+  // that ever leaves your server (and the only thing that's ever hosted
+  // publicly) is the obfuscated version.
+  let code;
+  try {
+    code = obfuscate(rawCode);
+  } catch (e) {
+    console.error('[obfuscate]', e.message);
+    return res.status(500).json({ error: 'Obfuscation failed: ' + e.message });
   }
 
   const safeName = rawName.replace(/[^A-Za-z0-9_-]/g, '');
