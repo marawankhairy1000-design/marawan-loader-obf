@@ -76,6 +76,52 @@
             font-family: 'Arial Black', 'Impact', sans-serif;
         }
 
+        /* صف رفع الملف */
+        .file-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .file-btn {
+            padding: 10px 22px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffffff, #d9d9d9);
+            color: #000;
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(255,255,255,0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+        }
+
+        .file-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255,255,255,0.4);
+        }
+
+        .file-btn:active {
+            transform: translateY(0);
+        }
+
+        .file-name {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            direction: ltr;
+        }
+
         /* المربع الطويل */
         .code-input {
             width: 100%;
@@ -104,6 +150,11 @@
         .code-input:focus {
             border-color: #fff;
             background: rgba(255,255,255,0.2);
+        }
+
+        .code-input.dragover {
+            border-color: #00ff96;
+            background: rgba(0,255,150,0.15);
         }
 
         /* زر CONFIRM */
@@ -238,11 +289,19 @@
 </head>
 <body>
 
-    <!-- العنوان + INPUT + المربع + الزر + OUTPUT -->
+    <!-- العنوان + INPUT + رفع ملف + المربع + الزر + OUTPUT -->
     <div class="top-area">
         <div class="marawan-loader">MARAWAN-LOADER🫦</div>
         <div class="input-label">INPUT:👇</div>
-        <textarea class="code-input" id="codeInput" placeholder="Enter code here..."></textarea>
+
+        <!-- ✅ رفع ملف -->
+        <div class="file-row">
+            <label class="file-btn" for="fileInput">📂 UPLOAD FILE</label>
+            <input type="file" id="fileInput" accept=".lua,.txt,text/plain" hidden>
+            <span class="file-name" id="fileName">No file selected</span>
+        </div>
+
+        <textarea class="code-input" id="codeInput" placeholder="Enter code here or upload a .lua file..."></textarea>
         <button class="confirm-btn" id="confirmBtn">CONFIRM</button>
 
         <!-- OUTPUT يظهر بعد الضغط -->
@@ -274,6 +333,8 @@
         const colorBox = document.getElementById('colorBox');
         const copyBtn = document.getElementById('copyBtn');
         const refreshBtn = document.getElementById('refreshBtn');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
         let currentOutput = '';
 
         // The background video stays independent from the Lua input.
@@ -281,13 +342,54 @@
         video.muted = true; // Required for reliable autoplay on iPhone/Safari.
         video.play().catch(() => {});
 
+        /* ============ ✅ قراءة الملف المرفوع ============ */
+        function readFile(file) {
+            if (!file) return;
+            fileName.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = () => {
+                codeInput.value = String(reader.result || '');
+                codeInput.scrollTop = 0;
+            };
+            reader.onerror = () => {
+                fileName.textContent = 'FAILED TO READ FILE';
+                codeInput.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                fileName.textContent = 'No file selected';
+                return;
+            }
+            readFile(file);
+        });
+
+        // ✅ Drag & Drop على المربع
+        codeInput.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            codeInput.classList.add('dragover');
+        });
+        codeInput.addEventListener('dragleave', () => {
+            codeInput.classList.remove('dragover');
+        });
+        codeInput.addEventListener('drop', (e) => {
+            e.preventDefault();
+            codeInput.classList.remove('dragover');
+            const file = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) readFile(file);
+        });
+
+        /* ============ التحويل ============ */
         async function convertCode() {
             const code = codeInput.value.trim();
             outputArea.classList.add('show');
             currentOutput = '';
 
             if (!code) {
-                colorBox.textContent = 'ERROR: Please enter Lua code';
+                colorBox.textContent = 'ERROR: Please enter Lua code or upload a file';
                 colorBox.style.background = 'rgba(255,255,255,0.12)';
                 return;
             }
