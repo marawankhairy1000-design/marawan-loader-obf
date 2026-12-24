@@ -1,366 +1,350 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MARAWAN — obf by MARAWAN</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --red:#e63946; --green:#2ecc71; --gold:#ffd700; --dark:#050505; }
-  html, body { height:100%; overflow-x:hidden; }
-  body {
-    background:
-      radial-gradient(circle at 20% 0%, #1a0000 0%, transparent 50%),
-      radial-gradient(circle at 80% 100%, #001a0a 0%, transparent 50%),
-      var(--dark);
-    color:#fff; font-family:'Courier New', monospace;
-    min-height:100vh; display:flex; flex-direction:column;
-    align-items:center; padding:80px 20px 60px; position:relative;
-  }
-  .snow {
-    position:fixed; top:-10px; color:#fff; pointer-events:none;
-    user-select:none; z-index:1; animation:fall linear infinite;
-    opacity:.85; text-shadow:0 0 6px #fff;
-  }
-  @keyframes fall {
-    0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); }
-    100% { transform: translateY(110vh) translateX(40px) rotate(360deg); }
-  }
-  .star {
-    position:fixed; width:2px; height:2px; background:#fff;
-    border-radius:50%; pointer-events:none; z-index:0;
-    animation:twinkle 3s infinite ease-in-out;
-  }
-  @keyframes twinkle {
-    0%,100% { opacity:.2; transform:scale(1); }
-    50%     { opacity:1;  transform:scale(1.8); box-shadow:0 0 8px #fff; }
-  }
-  .lights {
-    position:fixed; top:0; left:0; width:100%; display:flex;
-    justify-content:space-around; padding:0 10px; z-index:5; pointer-events:none;
-  }
-  .bulb {
-    width:14px; height:22px;
-    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-    margin-top:8px; position:relative;
-    animation:glow 1.5s infinite ease-in-out;
-  }
-  .bulb::before {
-    content:''; position:absolute; top:-8px; left:50%;
-    transform:translateX(-50%); width:6px; height:8px;
-    background:#333; border-radius:2px;
-  }
-  .bulb:nth-child(1) { background:#ff2d2d; box-shadow:0 0 14px #ff2d2d,0 0 28px #ff2d2d; animation-delay:0s; }
-  .bulb:nth-child(2) { background:#2ecc71; box-shadow:0 0 14px #2ecc71,0 0 28px #2ecc71; animation-delay:.2s; }
-  .bulb:nth-child(3) { background:#ffd700; box-shadow:0 0 14px #ffd700,0 0 28px #ffd700; animation-delay:.4s; }
-  .bulb:nth-child(4) { background:#2d9cff; box-shadow:0 0 14px #2d9cff,0 0 28px #2d9cff; animation-delay:.6s; }
-  .bulb:nth-child(5) { background:#ff2d2d; box-shadow:0 0 14px #ff2d2d,0 0 28px #ff2d2d; animation-delay:.8s; }
-  .bulb:nth-child(6) { background:#2ecc71; box-shadow:0 0 14px #2ecc71,0 0 28px #2ecc71; animation-delay:1s; }
-  .bulb:nth-child(7) { background:#ffd700; box-shadow:0 0 14px #ffd700,0 0 28px #ffd700; animation-delay:1.2s; }
-  .bulb:nth-child(8) { background:#2d9cff; box-shadow:0 0 14px #2d9cff,0 0 28px #2d9cff; animation-delay:1.4s; }
-  .bulb:nth-child(9) { background:#ff2d2d; box-shadow:0 0 14px #ff2d2d,0 0 28px #ff2d2d; animation-delay:.3s; }
-  .bulb:nth-child(10){ background:#ffd700; box-shadow:0 0 14px #ffd700,0 0 28px #ffd700; animation-delay:.7s; }
-  @keyframes glow {
-    0%,100% { opacity:.35; filter:brightness(.6); }
-    50%     { opacity:1;   filter:brightness(1.6); }
-  }
-  h1 {
-    font-size:clamp(22px,6vw,46px); letter-spacing:6px; font-weight:700;
-    text-transform:uppercase; text-align:center; margin-bottom:12px;
-    position:relative; z-index:3;
-    background:linear-gradient(90deg,var(--red),var(--gold),var(--green),var(--gold),var(--red));
-    background-size:300% 100%; -webkit-background-clip:text; background-clip:text;
-    color:transparent;
-    animation:shimmer 4s linear infinite, floaty 3s ease-in-out infinite;
-    filter:drop-shadow(0 0 12px rgba(255,215,0,.4));
-  }
-  @keyframes shimmer { 0%{background-position:0% 50%;} 100%{background-position:300% 50%;} }
-  @keyframes floaty  { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
-  .subtitle {
-    font-size:12px; letter-spacing:4px; color:var(--gold);
-    text-transform:uppercase; margin-bottom:36px; z-index:3;
-    position:relative; text-align:center;
-    text-shadow:0 0 10px rgba(255,215,0,.5);
-  }
-  .container {
-    width:100%; max-width:720px; display:flex; flex-direction:column;
-    gap:16px; position:relative; z-index:3;
-  }
-  .box {
-    background:rgba(10,10,10,.85);
-    border:1px solid rgba(255,255,255,.12); border-radius:14px;
-    padding:14px 16px; position:relative;
-    transition:border-color .3s, box-shadow .3s; backdrop-filter:blur(4px);
-  }
-  .box::before {
-    content:''; position:absolute; inset:-1px; border-radius:14px; padding:1px;
-    background:linear-gradient(135deg,var(--red),var(--gold),var(--green));
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor; mask-composite:exclude;
-    opacity:.35; transition:opacity .3s; pointer-events:none;
-  }
-  .box:focus-within::before { opacity:1; }
-  .box:focus-within { box-shadow:0 0 24px rgba(255,215,0,.15); }
-  .box label {
-    display:block; font-size:11px; letter-spacing:2px;
-    color:var(--gold); margin-bottom:10px; text-transform:uppercase;
-  }
-  textarea {
-    width:100%; min-height:110px; background:transparent;
-    border:none; outline:none; resize:vertical; color:#fff;
-    font-family:inherit; font-size:13px; line-height:1.6; word-break:break-all;
-  }
-  textarea::placeholder { color:#555; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فيديو تلقائي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #000;
+            overflow: hidden;
+            position: relative;
+            font-family: 'Arial', sans-serif;
+        }
 
-  /* ✅ OUTPUT أكبر وأوضح */
-  #output {
-    color:var(--green); cursor:text;
-    text-shadow:0 0 8px rgba(46,204,113,.4);
-    min-height:220px;
-    font-size:15px;
-    line-height:1.8;
-    padding:8px 4px;
-  }
+        /* الحاوية العلوية */
+        .top-area {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 92%;
+            max-width: 560px;
+        }
 
-  .upload-btn {
-    margin-top:10px; padding:10px 14px; background:transparent;
-    border:1px dashed rgba(255,215,0,.5); border-radius:10px;
-    color:var(--gold); font-family:inherit; font-size:12px;
-    letter-spacing:2px; cursor:pointer; transition:.25s; width:100%;
-    text-transform:uppercase;
-  }
-  .upload-btn:hover { background:rgba(255,215,0,.08); border-color:var(--gold); }
+        /* النص 3D الأبيض */
+        .marawan-loader {
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-align: center;
+            white-space: nowrap;
+            text-shadow:
+                0 1px 0 #ccc,
+                0 2px 0 #c9c9c9,
+                0 3px 0 #bbb,
+                0 4px 0 #b9b9b9,
+                0 5px 0 #aaa,
+                0 6px 1px rgba(0,0,0,.1),
+                0 0 5px rgba(0,0,0,.1),
+                0 1px 3px rgba(0,0,0,.3),
+                0 3px 5px rgba(0,0,0,.2),
+                0 5px 10px rgba(0,0,0,.25),
+                0 10px 10px rgba(0,0,0,.2),
+                0 20px 20px rgba(0,0,0,.15);
+            animation: floatText 3s ease-in-out infinite;
+        }
 
-  #name {
-    width:100%; padding:12px 14px; background:rgba(255,255,255,.03);
-    border:1px solid rgba(255,255,255,.1); border-radius:10px;
-    color:#fff; font-family:inherit; font-size:13px; outline:none;
-    transition:border-color .25s;
-  }
-  #name:focus { border-color:var(--gold); }
-  #name::placeholder { color:#555; }
-  .hint { font-size:11px; color:#666; margin-top:8px; letter-spacing:1px; line-height:1.5; }
-  .hint code {
-    color:var(--gold); background:rgba(255,215,0,.08);
-    padding:1px 5px; border-radius:4px;
-  }
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
 
-  #confirm {
-    margin-top:6px; padding:16px;
-    background:linear-gradient(135deg,#c1121f,#e63946);
-    color:#fff; border:1px solid var(--gold); border-radius:14px;
-    font-family:inherit; font-size:15px; font-weight:bold;
-    letter-spacing:4px; text-transform:uppercase; cursor:pointer;
-    position:relative; overflow:hidden; transition:.25s;
-    box-shadow:0 0 20px rgba(230,57,70,.4), inset 0 0 20px rgba(255,215,0,.08);
-  }
-  #confirm::before {
-    content:''; position:absolute; top:0; left:-100%;
-    width:100%; height:100%;
-    background:linear-gradient(90deg,transparent,rgba(255,215,0,.35),transparent);
-    transition:left .5s;
-  }
-  #confirm:hover::before { left:100%; }
-  #confirm:hover {
-    transform:translateY(-2px);
-    box-shadow:0 0 30px rgba(230,57,70,.7), 0 0 50px rgba(255,215,0,.25);
-  }
-  #confirm:active { transform:translateY(0) scale(.98); }
-  #confirm:disabled { opacity:.6; cursor:wait; transform:none; }
-  .copy-btn {
-    margin-top:10px; padding:10px 14px; background:transparent;
-    border:1px solid var(--green); border-radius:10px; color:var(--green);
-    font-family:inherit; font-size:12px; letter-spacing:2px;
-    cursor:pointer; transition:.25s; width:100%; text-transform:uppercase;
-  }
-  .copy-btn:hover { background:rgba(46,204,113,.1); box-shadow:0 0 18px rgba(46,204,113,.3); }
-  .info { margin-top:8px; font-size:10px; letter-spacing:1px; color:#555; text-align:right; }
-  .info.ok   { color:var(--green); }
-  .info.warn { color:var(--gold); }
-  .info.err  { color:var(--red); }
-  .tree {
-    position:fixed; bottom:0; right:20px; font-size:60px; z-index:2;
-    pointer-events:none; animation:sway 4s ease-in-out infinite;
-    filter:drop-shadow(0 0 20px rgba(46,204,113,.3));
-  }
-  @keyframes sway { 0%,100%{transform:rotate(-2deg);} 50%{transform:rotate(2deg);} }
-  .gift {
-    position:fixed; bottom:10px; left:20px; font-size:44px; z-index:2;
-    pointer-events:none; animation:bounce 2.5s ease-in-out infinite;
-    filter:drop-shadow(0 0 15px rgba(230,57,70,.4));
-  }
-  @keyframes bounce {
-    0%,100%{ transform:translateY(0) rotate(-5deg); }
-    50%    { transform:translateY(-12px) rotate(5deg); }
-  }
-  .footer {
-    margin-top:40px; font-size:11px; letter-spacing:3px;
-    color:#666; text-align:center; z-index:3; position:relative;
-  }
-  .footer span { color:var(--gold); }
-  textarea::-webkit-scrollbar { width:8px; }
-  textarea::-webkit-scrollbar-track { background:transparent; }
-  textarea::-webkit-scrollbar-thumb {
-    background:rgba(255,215,0,.3); border-radius:4px;
-  }
-</style>
+        /* عنوان INPUT */
+        .input-label {
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            font-family: 'Arial Black', 'Impact', sans-serif;
+        }
+
+        /* المربع الطويل */
+        .code-input {
+            width: 100%;
+            height: 160px;
+            padding: 16px;
+            border-radius: 14px;
+            border: 2px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            outline: none;
+            text-align: center;
+            direction: ltr;
+            resize: none;
+            backdrop-filter: blur(6px);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .code-input::placeholder {
+            color: rgba(255,255,255,0.65);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .code-input:focus {
+            border-color: #fff;
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* زر CONFIRM */
+        .confirm-btn {
+            padding: 12px 40px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #ffffff, #d9d9d9);
+            color: #000;
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(255,255,255,0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255,255,255,0.4);
+        }
+
+        .confirm-btn:active {
+            transform: translateY(0);
+        }
+
+        /* منطقة OUTPUT (مخفية أولاً) */
+        .output-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .output-area.show {
+            display: flex;
+        }
+
+        .output-label {
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            font-family: 'Arial Black', 'Impact', sans-serif;
+        }
+
+        /* مربع اللون */
+        .color-box {
+            width: 100%;
+            min-height: 90px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 900;
+            font-size: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            direction: ltr;
+            text-align: left;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            background: rgba(255,255,255,0.12);
+            transition: background 0.4s ease;
+            user-select: text;
+        }
+
+        /* أزرار OUTPUT */
+        .output-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 22px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #00ff96, #00cc78);
+            color: #000;
+            box-shadow: 0 4px 14px rgba(0,255,150,0.3);
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #ffffff, #d9d9d9);
+            color: #000;
+            box-shadow: 0 4px 14px rgba(255,255,255,0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        video {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        @media (max-height: 760px) {
+            .top-area { top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; padding-bottom: 12px; }
+            .code-input { height: 120px; }
+            .marawan-loader { font-size: 1.9rem; }
+        }
+    </style>
 </head>
 <body>
 
-  <div class="lights">
-    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
-    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
-    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
-    <div class="bulb"></div>
-  </div>
+    <!-- العنوان + INPUT + المربع + الزر + OUTPUT -->
+    <div class="top-area">
+        <div class="marawan-loader">MARAWAN-LOADER🫦</div>
+        <div class="input-label">INPUT:👇</div>
+        <textarea class="code-input" id="codeInput" placeholder="Enter code here..."></textarea>
+        <button class="confirm-btn" id="confirmBtn">CONFIRM</button>
 
-  <div class="tree">🎄</div>
-  <div class="gift">🎁</div>
-
-  <h1>MARAWAN</h1>
-  <p class="subtitle">✦ obf by MARAWAN ✦</p>
-
-  <div class="container">
-
-    <div class="box">
-      <label>🎅 INPUT — Lua Code</label>
-      <textarea id="input" placeholder="Paste your Lua code here..."></textarea>
-      <input type="file" id="file" accept=".lua,.txt" hidden>
-      <button type="button" class="upload-btn" id="uploadBtn">📁 Upload .lua File</button>
+        <!-- OUTPUT يظهر بعد الضغط -->
+        <div class="output-area" id="outputArea">
+            <div class="output-label">OUTPUT:👇</div>
+            <div class="color-box" id="colorBox">—</div>
+            <div class="output-actions">
+                <button class="action-btn copy-btn" id="copyBtn">COPYOUTPUT</button>
+                <button class="action-btn refresh-btn" id="refreshBtn">REFRESH WEBSITE</button>
+            </div>
+        </div>
     </div>
 
-    <div class="box">
-      <label>📝 Script Name (optional)</label>
-      <input type="text" id="name" placeholder="e.g. lrzautograb (leave empty for default)">
-      <p class="hint">
-        This becomes <code>?src=name</code> in the loadstring URL. Auto-filled from filename if you upload a file.
-      </p>
-    </div>
+    <video 
+        id="myVideo"
+        src="https://files.catbox.moe/40fcfm.mp4"
+        autoplay
+        loop
+        muted 
+        playsinline
+        preload="auto">
+        Your browser does not support the video tag.
+    </video>
 
-    <div class="box">
-      <label>🎄 OUTPUT — LOADSTRING</label>
-      <textarea id="output" readonly placeholder="Result will appear here..."></textarea>
-      <button type="button" class="copy-btn" id="copyBtn">📋 Copy Loadstring</button>
-      <div class="info" id="info"></div>
-    </div>
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const outputArea = document.getElementById('outputArea');
+        const colorBox = document.getElementById('colorBox');
+        const copyBtn = document.getElementById('copyBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        let currentOutput = '';
 
-    <button id="confirm">CONFIRM 🎁</button>
+        // The background video stays independent from the Lua input.
+        const video = document.getElementById('myVideo');
+        video.muted = true; // Required for reliable autoplay on iPhone/Safari.
+        video.play().catch(() => {});
 
-  </div>
+        async function convertCode() {
+            const code = codeInput.value.trim();
+            outputArea.classList.add('show');
+            currentOutput = '';
 
-  <p class="footer">obf by <span>MARAWAN</span> 🎄</p>
+            if (!code) {
+                colorBox.textContent = 'ERROR: Please enter Lua code';
+                colorBox.style.background = 'rgba(255,255,255,0.12)';
+                return;
+            }
 
-<script>
-  const snowChars = ['❄', '❅', '❆', '•', '·'];
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement('div');
-    s.className = 'snow';
-    s.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.fontSize = (8 + Math.random() * 16) + 'px';
-    s.style.animationDuration = (5 + Math.random() * 8) + 's';
-    s.style.animationDelay = (Math.random() * 8) + 's';
-    s.style.opacity = 0.3 + Math.random() * 0.6;
-    document.body.appendChild(s);
-  }
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'PLEASE WAIT...';
+            colorBox.textContent = 'Generating loadstring...';
+            colorBox.style.background = 'rgba(255,255,255,0.12)';
 
-  for (let i = 0; i < 50; i++) {
-    const st = document.createElement('div');
-    st.className = 'star';
-    st.style.left = Math.random() * 100 + 'vw';
-    st.style.top = Math.random() * 100 + 'vh';
-    st.style.animationDelay = (Math.random() * 3) + 's';
-    st.style.animationDuration = (2 + Math.random() * 3) + 's';
-    document.body.appendChild(st);
-  }
+            try {
+                const response = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await response.json();
 
-  const input     = document.getElementById('input');
-  const output    = document.getElementById('output');
-  const nameInput = document.getElementById('name');
-  const button    = document.getElementById('confirm');
-  const fileInput = document.getElementById('file');
-  const uploadBtn = document.getElementById('uploadBtn');
-  const copyBtn   = document.getElementById('copyBtn');
-  const info      = document.getElementById('info');
+                if (!response.ok || data.error || !data.loadstring) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
 
-  uploadBtn.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      input.value = await file.text();
-      uploadBtn.textContent = '✅ ' + file.name;
-      // اسم تلقائي من اسم الملف
-      if (!nameInput.value.trim()) {
-        nameInput.value = file.name.replace(/\.(lua|txt)$/i, '');
-      }
-    } catch {
-      alert('Could not read file');
-    }
-  });
+                currentOutput = data.loadstring;
+                colorBox.textContent = currentOutput;
+                colorBox.style.background = 'rgba(0, 190, 110, 0.28)';
+                confirmBtn.textContent = 'DONE';
+            } catch (error) {
+                colorBox.textContent = 'ERROR: ' + error.message;
+                colorBox.style.background = 'rgba(180, 0, 0, 0.28)';
+                confirmBtn.textContent = 'TRY AGAIN';
+            } finally {
+                confirmBtn.disabled = false;
+                setTimeout(() => { confirmBtn.textContent = 'CONFIRM'; }, 1500);
+            }
+        }
 
-  async function convert() {
-    const code = input.value;
-    if (!code.trim()) {
-      output.value = '🎅 Please enter Lua code first (or upload a file)';
-      info.textContent = '';
-      info.className = 'info';
-      return;
-    }
+        confirmBtn.addEventListener('click', convertCode);
+        codeInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) convertCode();
+        });
 
-    button.disabled = true;
-    output.value = '⏳ Uploading code...';
-    info.textContent = '';
-    info.className = 'info';
+        copyBtn.addEventListener('click', async () => {
+            if (!currentOutput) return;
+            try {
+                await navigator.clipboard.writeText(currentOutput);
+            } catch {
+                const temporary = document.createElement('textarea');
+                temporary.value = currentOutput;
+                document.body.appendChild(temporary);
+                temporary.select();
+                document.execCommand('copy');
+                temporary.remove();
+            }
+            copyBtn.textContent = 'COPIED';
+            setTimeout(() => { copyBtn.textContent = 'COPYOUTPUT'; }, 1500);
+        });
 
-    try {
-      const res = await fetch('/api/convert', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: code,
-          name: nameInput.value.trim(),
-        })
-      });
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        output.value = data.error || ('HTTP ' + res.status);
-        info.textContent = 'Error';
-        info.className = 'info err';
-      } else {
-        output.value = data.loadstring;
-        info.textContent = data.note || '';
-        info.className = 'info ' + (data.method === 'url' ? 'ok' : 'warn');
-      }
-    } catch (e) {
-      output.value = '⚠️ Server error: ' + e.message;
-      info.textContent = 'Server unreachable';
-      info.className = 'info err';
-    }
-
-    button.disabled = false;
-  }
-
-  button.addEventListener('click', async () => {
-    await convert();
-    const original = 'CONFIRM 🎁';
-    button.textContent = '🎄 DONE 🎄';
-    setTimeout(() => { button.textContent = original; }, 1200);
-  });
-
-  copyBtn.addEventListener('click', async () => {
-    if (!output.value) return;
-    try {
-      await navigator.clipboard.writeText(output.value);
-    } catch {
-      output.select();
-      document.execCommand('copy');
-    }
-    copyBtn.textContent = '✅ Copied!';
-    setTimeout(() => { copyBtn.textContent = '📋 Copy Loadstring'; }, 1500);
-  });
-</script>
-
+        refreshBtn.addEventListener('click', () => location.reload());
+    </script>
 </body>
 </html>
